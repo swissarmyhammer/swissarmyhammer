@@ -246,6 +246,10 @@ comments:
     - review: clean — 0 findings, 7 validators attempted, both prior findings checked
     - next: none — the card is in done
   timestamp: 2026-08-27T16:44:34.137339+00:00
+- actor: wballard
+  id: 01m96wvgvg35rvpk311msnhprk
+  text: 'A new instance, reported on 2026-12-06 by the FoundationModelsMultitool session: a comment on its card 01M96... (^kadh1g6) had a Markdown table with its separator line (a pipe, three hyphens, a pipe, three hyphens, a pipe). After a later write, the front matter of the card file ended in the middle of that comment: the title was Untitled, depends_on was lost, and the rest of the front matter was in the description. The session repaired the card with update task. Its guess, not checked in the code: a split at the first three hyphens and not at a line with only three hyphens. Note that this card itself now has the title Untitled.'
+  timestamp: 2026-12-07T00:01:00.272514+00:00
 position_column: done
 position_ordinal: ffffffffffffffffffffffffffffffffffffffffffb080
 title: kanban task write corrupts a card whose front matter holds a `---` run
