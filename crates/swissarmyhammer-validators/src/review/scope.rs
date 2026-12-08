@@ -54,11 +54,13 @@ mod batch;
 mod excluded;
 mod fixtures;
 mod resolve;
+mod worktree;
 
 pub use batch::{batch_work_list, BatchBudget, BatchBytes, FileCapBytes, SkippedFile};
 pub use excluded::{ExcludedFile, ExclusionKind};
 use fixtures::split_validator_fixtures;
 use resolve::*;
+pub use worktree::{locate_review, ReviewLocation};
 
 /// The synthetic validator name carried on scope-stage [`AvpError::Validator`]s.
 ///
@@ -1479,3 +1481,5 @@ fn changed_symbols(entities: &[SemanticChange]) -> Vec<String> {
 mod tests;
 #[cfg(test)]
 mod tests_matching;
+#[cfg(test)]
+mod tests_worktree;

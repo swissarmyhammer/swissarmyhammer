@@ -39,7 +39,7 @@ use swissarmyhammer_operations::{
     generate_mcp_schema_full, generate_mcp_schema_wire, Operation, ParamMeta, ParamType,
     SchemaConfig,
 };
-use swissarmyhammer_validators::review::Scope;
+use swissarmyhammer_validators::review::{locate_review, Scope};
 
 use crate::mcp::op_tool_helpers::{
     bool_arg, is_glob_pattern, json_result, string_arg, string_array_arg, usize_arg,
@@ -73,15 +73,24 @@ const BATCH_SIZE_PARAM: ParamMeta = ParamMeta::new("batch_size")
     )
     .param_type(ParamType::Integer);
 
+/// The shared `root?` modifier: the git worktree the review runs in, declared
+/// once and spliced into each `review` op's parameter list.
+const ROOT_PARAM: ParamMeta = ParamMeta::new("root")
+    .description(
+        "A folder inside the git worktree to review: absolute, or relative to the session's repository root. The review resolves its whole scope against that worktree's top level and `HEAD` — changed files, sha ranges, file contents, tool rules, project validators and ignore files. It must be in the session's repository or in one of its git worktrees (`git worktree add`, inside or beside the repository); any other folder is refused. Defaults to the working tree the session started in.",
+    )
+    .param_type(ParamType::String);
+
 /// `review file` — review an explicit file path or glob.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ReviewFile;
 
 static REVIEW_FILE_PARAMS: &[ParamMeta] = &[
     ParamMeta::new("path")
-        .description("A file path or glob to review (reviewed whole when there is no diff).")
+        .description("A file path or glob to review (reviewed whole when there is no diff). A relative path is relative to the top level of the session's working tree, or of the `root` worktree when `root` is given. An absolute path is accepted when it is in the session's repository or in one of its git worktrees; the review then runs in the worktree that contains it.")
         .param_type(ParamType::String)
         .required(),
+    ROOT_PARAM,
     VALIDATORS_PARAM,
     BACKEND_PARAM,
     BATCH_SIZE_PARAM,
@@ -121,7 +130,12 @@ impl Operation for ReviewWorking {
     }
 }
 
-static REVIEW_WORKING_PARAMS: &[ParamMeta] = &[VALIDATORS_PARAM, BACKEND_PARAM, BATCH_SIZE_PARAM];
+static REVIEW_WORKING_PARAMS: &[ParamMeta] = &[
+    ROOT_PARAM,
+    VALIDATORS_PARAM,
+    BACKEND_PARAM,
+    BATCH_SIZE_PARAM,
+];
 
 /// `review sha` — review the changes in/since a commit or range.
 #[derive(Clone, Copy, Debug, Default)]
@@ -129,9 +143,10 @@ pub struct ReviewSha;
 
 static REVIEW_SHA_PARAMS: &[ParamMeta] = &[
     ParamMeta::new("sha")
-        .description("A commit sha or range (e.g. `HEAD~1..HEAD`) whose changes to review.")
+        .description("A commit sha or range (e.g. `HEAD~1..HEAD`) whose changes to review. `HEAD` is the `HEAD` of the session's working tree, or of the `root` worktree when `root` is given.")
         .param_type(ParamType::String)
         .required(),
+    ROOT_PARAM,
     VALIDATORS_PARAM,
     BACKEND_PARAM,
     BATCH_SIZE_PARAM,
@@ -424,8 +439,16 @@ impl ReviewTool {
             )
         })?;
 
-        let repo_path = self.resolve_repo_path(context)?;
+        // The session root is the tree the server started in. The call can
+        // name another working tree of the same repository — by `root`, or by
+        // a `path` inside it — and the whole review then runs in that tree.
+        let session_root = self.resolve_repo_path(context)?;
+        let (repo_path, scope) =
+            locate_review(&session_root, string_arg(args, "root").as_deref(), scope)
+                .map_err(|e| rmcp::ErrorData::invalid_params(e.to_string(), None))?
+                .into_parts();
         let request = ReviewRequest::new(scope)
+            .with_session_root(Some(session_root))
             .with_backend(string_arg(args, "backend"))
             .with_validators(string_array_arg(args, "validators"))
             .with_concurrency(self.concurrency)

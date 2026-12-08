@@ -2,7 +2,8 @@
 //!
 //! These ops are a thin dispatch shim. Each maps its op + args onto a
 //! [`Scope`](swissarmyhammer_validators::review::Scope), resolves the engine's
-//! inputs from the MCP session/work-dir — the repo root (CWD), the full validator
+//! inputs from the MCP session/work-dir — the repo root (the session's working
+//! tree, or the git worktree the call names), the full validator
 //! loader, the code_context index connection, the embedder, and a live ACP agent
 //! — and calls the engine's
 //! [`run_review_over_agent`](swissarmyhammer_validators::review::run_review_over_agent)
@@ -125,6 +126,11 @@ pub struct ReviewRequest {
     /// agent's prompt cap; any value above that cap is clamped down to it.
     /// Applies to every scope.
     batch_size: Option<usize>,
+    /// The working tree the session started in, when the review runs in
+    /// ANOTHER working tree of the same repository. A worktree with no
+    /// code_context index of its own reads the session tree's index. `None`
+    /// means the review root is the only place an index is looked for.
+    session_root: Option<PathBuf>,
 }
 
 impl ReviewRequest {
@@ -138,7 +144,16 @@ impl ReviewRequest {
             validators: Vec::new(),
             concurrency: None,
             batch_size: None,
+            session_root: None,
         }
+    }
+
+    /// Name the working tree the session started in. A review that runs in
+    /// another working tree of the same repository, one with no code_context
+    /// index of its own, reads this tree's index instead.
+    pub fn with_session_root(mut self, session_root: Option<PathBuf>) -> Self {
+        self.session_root = session_root;
+        self
     }
 
     /// Set the `backend` modifier (`session` | `local`); `None` keeps the
@@ -195,6 +210,11 @@ impl ReviewRequest {
     /// The content-budgeted batch size in BYTES, if overridden.
     pub fn batch_size(&self) -> Option<usize> {
         self.batch_size
+    }
+
+    /// The working tree the session started in, if named.
+    pub fn session_root(&self) -> Option<&Path> {
+        self.session_root.as_deref()
     }
 }
 
@@ -282,7 +302,7 @@ async fn run_review_request_inner(
     // scope the fan-out to just those validators. Empty means "all matching".
     let validator_subset: Vec<&str> = request.validators.iter().map(String::as_str).collect();
     loader.retain_rulesets(&validator_subset);
-    let conn = open_index_connection(&repo_path)?;
+    let conn = open_index_connection(&repo_path, request.session_root.as_deref())?;
 
     // Wire a download observer so a FIRST-run review's pre-scope model download
     // streams `DownloadingModel` progress instead of silence. The observer reads
@@ -351,25 +371,45 @@ async fn run_review_request_inner(
 /// the tool owns a dedicated connection for the run rather than borrowing the
 /// workspace's shared (std-`Mutex`-guarded) write handle.
 ///
-/// `repo_path` is trusted input here, not request data: it is never a `review`
-/// tool argument (the op only pulls `backend`/`validators`/`batch_size`/scope
-/// out of the call's JSON args — see [`ReviewTool::execute_review`]'s
-/// `resolve_repo_path`), so there is no `..`/absolute-path string arriving
-/// from a caller for this function to validate. It is the server's own
-/// `ToolContext::working_dir` (set once, at MCP-server/session start from the
-/// launch `working_dir` or ACP session cwd — never per-call), walked up to its
-/// git root by `find_git_repository_root_from`. The only join performed below
-/// appends the two hardcoded literal components `CONTEXT_DIR`/`DB_NAME`, so
-/// there is no dynamic path segment for a traversal to smuggle in even if
-/// `repo_path` were hostile.
+/// `repo_path` is the working tree the review runs in. It is never a raw
+/// `review` tool argument: [`ReviewTool::execute_review`] passes the call's
+/// `root` and `path` through
+/// [`locate_review`](swissarmyhammer_validators::review::locate_review), which
+/// returns only the top level of a working tree of the session's own
+/// repository and refuses every other folder. `session_root` is the server's
+/// own `ToolContext::working_dir` (set once, at MCP-server/session start from
+/// the launch `working_dir` or ACP session cwd — never per-call), walked up to
+/// its git root by `find_git_repository_root_from`. The only join performed
+/// below appends the two hardcoded literal components `CONTEXT_DIR`/`DB_NAME`,
+/// so there is no dynamic path segment for a traversal to smuggle in.
+///
+/// The index is the review tree's own when it has one. A worktree made with
+/// `git worktree add` is indexed only when a session starts in it, so a
+/// review tree with no index reads `session_root`'s index instead: the same
+/// repository, at the session tree's revision.
 ///
 /// # Errors
 ///
-/// Returns [`ReviewError::IndexMissing`] when the index database is absent (the
+/// Returns [`ReviewError::IndexMissing`] when no index database is found (the
 /// workspace was never indexed), or an open/configure variant when it cannot be
 /// opened read-only.
-fn open_index_connection(repo_path: &Path) -> Result<Connection, ReviewError> {
-    let db_path: PathBuf = repo_path.join(CONTEXT_DIR).join(DB_NAME);
+fn open_index_connection(
+    repo_path: &Path,
+    session_root: Option<&Path>,
+) -> Result<Connection, ReviewError> {
+    let own_db_path: PathBuf = repo_path.join(CONTEXT_DIR).join(DB_NAME);
+    let session_db_path = session_root.map(|root| root.join(CONTEXT_DIR).join(DB_NAME));
+    let db_path = match session_db_path {
+        Some(session_db_path) if !own_db_path.exists() && session_db_path.exists() => {
+            tracing::info!(
+                review_root = %repo_path.display(),
+                index = %session_db_path.display(),
+                "review: the review tree has no code_context index; reading the session tree's index"
+            );
+            session_db_path
+        }
+        _ => own_db_path,
+    };
     if !db_path.exists() {
         return Err(ReviewError::IndexMissing(db_path));
     }

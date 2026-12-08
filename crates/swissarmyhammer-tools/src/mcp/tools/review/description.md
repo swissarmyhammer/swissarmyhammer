@@ -15,6 +15,29 @@ Each returns a `ReviewReport { markdown, counts }` and accepts the shared
 (`session` | `local`), and `batch_size?` (max inlined file bytes per review
 batch, default 262144) modifiers.
 
+## Git worktrees
+
+The server starts one time, in one working tree of the repository. That tree is
+the default: `review working` and `review sha` read its files and its `HEAD`.
+To review ANOTHER working tree of the same repository — one made with
+`git worktree add`, inside the repository or beside it — name it:
+
+- `root?` (all three `review` ops) — a folder inside the worktree to review,
+  absolute or relative to the session's repository root:
+  `{"op": "review working", "root": "/repos/app-wt/lane"}`,
+  `{"op": "review sha", "sha": "HEAD~1..HEAD", "root": "/repos/app-wt/lane"}`.
+- `review file` also takes an absolute `path` (or glob) inside a worktree with
+  no `root`: `{"op": "review file", "path": "/repos/app-wt/lane/src/auth.rs"}`.
+  With `root`, a relative `path` is relative to that worktree's top level.
+
+The review then resolves its whole scope against THAT worktree's top level and
+`HEAD`: changed files, sha ranges, file contents, tool rules, project
+validators and ignore files. A worktree with no code_context index of its own
+reads the session tree's index. A folder or path that is in no working tree of
+the session's repository is refused ("escapes the repository root"). A call
+that names no worktree never moves: the server does not guess from anything
+but `root` and `path`.
+
 ## Streaming
 
 A `review file/working/sha` call streams the run as it happens over two MCP

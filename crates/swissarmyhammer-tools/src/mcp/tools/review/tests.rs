@@ -1540,6 +1540,134 @@ async fn review_file_with_a_traversal_path_is_rejected() {
     );
 }
 
+/// A `review working` op with `root` in a git worktree BESIDE the repository
+/// runs in that worktree: it reviews the worktree's uncommitted change, which
+/// the session's own (clean) tree does not have. The worktree has no
+/// code_context index of its own, so the probes read the session tree's index.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[serial_test::serial(cwd)]
+async fn review_working_with_a_worktree_root_reviews_the_worktree() {
+    let _home = IsolatedTestEnvironment::new().expect("isolated env");
+
+    // The session tree: a committed file and a committed project validator,
+    // nothing uncommitted. The index is seeded after the commit, untracked.
+    let repo = TestRepo::new();
+    repo.write("src/lib.rs", "fn placeholder() {}\n");
+    write_ruleset(
+        &repo.path().join(".validators"),
+        "deduplicate",
+        "*.rs",
+        &["duplicates"],
+    );
+    repo.commit("initial");
+    let dup = dup_body("compute");
+    seed_on_disk_index(repo.path(), &dup);
+    let _cwd = CurrentDirGuard::new(repo.path()).expect("chdir");
+
+    // The lane: a worktree beside the repository, carrying the planted
+    // duplicate as an uncommitted change.
+    let beside = tempfile::TempDir::new().unwrap();
+    let lane = beside.path().join("lane");
+    let added = std::process::Command::new("git")
+        .arg("-C")
+        .arg(repo.path())
+        .args(["worktree", "add", "-b", "lane/review"])
+        .arg(&lane)
+        .output()
+        .expect("git must be on PATH");
+    assert!(
+        added.status.success(),
+        "git worktree add failed: {}",
+        String::from_utf8_lossy(&added.stderr)
+    );
+    std::fs::write(
+        lane.join("src/lib.rs"),
+        format!("fn placeholder() {{}}\n\n{dup}\n"),
+    )
+    .unwrap();
+
+    let agent = ScriptedAgent::new(vec![
+        (
+            "# Validator: deduplicate".to_string(),
+            ScriptedReply::Text(findings_json(
+                "src/lib.rs",
+                "compute duplicates old_compute",
+            )),
+        ),
+        (
+            "compute duplicates old_compute".to_string(),
+            ScriptedReply::Text(confirm_json()),
+        ),
+    ]);
+    let mut registry = ToolRegistry::new();
+    registry.register(
+        ReviewTool::new()
+            .with_agent_factory(scripted_factory(agent))
+            .with_embedder_factory(mock_embedder_factory()),
+    );
+    let tool = registry.get_tool("review").unwrap();
+    let context = context_at(repo.path()).await;
+
+    let mut args = serde_json::Map::new();
+    args.insert("op".to_string(), json!("review working"));
+    args.insert("root".to_string(), json!(lane.to_string_lossy()));
+    args.insert("backend".to_string(), json!("local"));
+    let result = tool
+        .execute(args, &context)
+        .await
+        .expect("review working in a worktree");
+    let parsed: serde_json::Value = serde_json::from_str(&extract_text(&result)).unwrap();
+
+    let markdown = parsed["markdown"].as_str().unwrap();
+    assert!(
+        markdown.contains(&format!("- [ ] `src/lib.rs:{FIRST_CHANGED_LINE}`")),
+        "the worktree's change must be reviewed, got: {markdown}"
+    );
+    assert_eq!(parsed["counts"]["confirmed"], json!(1));
+}
+
+/// A `root` that is in no working tree of the session's repository is refused
+/// before any review runs, for the scopes that name no path of their own.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[serial_test::serial(cwd)]
+async fn review_working_with_a_root_outside_the_repository_is_rejected() {
+    let _home = IsolatedTestEnvironment::new().expect("isolated env");
+
+    let repo = TestRepo::new();
+    let factory = planted_duplicate_fixture(&repo);
+    let _cwd = CurrentDirGuard::new(repo.path()).expect("chdir");
+    let outside = tempfile::TempDir::new().unwrap();
+    let named = outside.path().to_string_lossy().into_owned();
+
+    let mut registry = ToolRegistry::new();
+    registry.register(
+        ReviewTool::new()
+            .with_agent_factory(factory)
+            .with_embedder_factory(mock_embedder_factory()),
+    );
+    let tool = registry.get_tool("review").unwrap();
+    let context = context_at(repo.path()).await;
+
+    let mut args = serde_json::Map::new();
+    args.insert("op".to_string(), json!("review working"));
+    args.insert("root".to_string(), json!(named));
+    args.insert("backend".to_string(), json!("local"));
+    let err = tool
+        .execute(args, &context)
+        .await
+        .expect_err("a root outside the repository must be rejected");
+
+    let rendered = format!("{err:?}");
+    assert!(
+        rendered.contains(&named),
+        "the error must carry the full offending path: {rendered}"
+    );
+    assert!(
+        rendered.contains("escapes the repository root"),
+        "the error must explain the escape: {rendered}"
+    );
+}
+
 // The engine's observability lines (`review scope resolved` / `fleet fan-out` /
 // `review synthesis complete`) are asserted to surface on the REAL tool path
 // under a **process-global** subscriber — the kind `sah serve` installs via

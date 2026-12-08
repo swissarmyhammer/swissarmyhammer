@@ -41,9 +41,10 @@ pub use probes::{
     ProbeOp, ProbeResult, ProbeResults, ProbeRow,
 };
 pub use scope::{
-    as_borrowed_strings, batch_work_list, detected_project_type_keys, scope_review, BatchBudget,
-    BatchBytes, ExcludedFile, ExclusionKind, FileCapBytes, FileWork, LineAnnotation, ProbeNames,
-    ReviewSubject, RuleNames, Scope, ScopeSpec, SkippedFile, ValidatorWork, WorkList,
+    as_borrowed_strings, batch_work_list, detected_project_type_keys, locate_review, scope_review,
+    BatchBudget, BatchBytes, ExcludedFile, ExclusionKind, FileCapBytes, FileWork, LineAnnotation,
+    ProbeNames, ReviewLocation, ReviewSubject, RuleNames, Scope, ScopeSpec, SkippedFile,
+    ValidatorWork, WorkList,
 };
 pub use synthesize::{
     run_review, synthesize, FleetTally, ReviewCounts, ReviewReport, TasksAttempted, TasksFailed,
