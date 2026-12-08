@@ -352,8 +352,8 @@ Rules for tool rules:
   later task will consume", and then every reader decides for themselves what
   counts. A tool rule says instead: write
   `#[expect(dead_code, reason = "...")]`, or `//lint:ignore U1000 <reason>`, or
-  `// ts-prune-ignore-next`, or `# noqa: V103`, or `// ignore: unused_element`,
-  or `// periphery:ignore`. The marker is the claim, the reason names the change
+  `// ts-prune-ignore-next`, or `# noqa: V103`, or `// ignore: unused_element`.
+  The marker is the claim, the reason names the change
   that lands the consumer, and a symbol with neither is dead. That converts a
   judgment into a fact, which is the whole point of a tool rule.
 
@@ -426,13 +426,12 @@ without that attribution it could never pass the pair.
 A tool that needs more than a loose file to run gets it in `fixtures/`. Cargo
 lints a package, never a loose file, so the `code-hygiene` fixtures carry a
 `Cargo.toml.tmpl` and a crate root that hold every Rust fixture as a module. A
-`go.mod.tmpl`, a `tsconfig.json.tmpl` and a `Package.swift.tmpl` do the same for
-staticcheck, ts-prune and periphery. The whole directory is materialized, not
+`go.mod.tmpl` and a `tsconfig.json.tmpl` do the same for staticcheck and
+ts-prune. The whole directory is materialized, not
 only the fixture under test, so a `workspace`-scope tool finds those neighbours.
 
 Only the top level of `fixtures/` is copied, so a manifest has to reach its
-fixtures without a source directory: the Swift manifest names `path: "."` and
-lists its `sources`, and the crate root uses `#[path = "..."]`. Each manifest
+fixtures without a source directory: the crate root uses `#[path = "..."]`. Each manifest
 names its own rule's fixtures and no others, so one rule's fixtures cannot move
 another rule's result.
 

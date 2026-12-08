@@ -21,11 +21,10 @@ two sources: Apple's **Swift API Design Guidelines** and the idioms of Apple's
 own **open-source Swift** projects.
 
 **If a tool can decide it, the tool owns it.** This set holds the questions a
-reader must JUDGE, and it states none a linter answers. Six tool rules carry the
+reader must JUDGE, and it states none a linter answers. Five tool rules carry the
 deterministic half, and each names its tool. `idioms-swift` and
 `missing-docs-swift` run the toolchain's `swift format`. `disallowed-constructs-swift`,
-`function-length-swift` and `magic-numbers-swift` run swiftlint. `dead-code-swift`
-runs periphery. `swift format` is the one formatter. Bullets of this set that
+`function-length-swift` and `magic-numbers-swift` run swiftlint. `swift format` is the one formatter. Bullets of this set that
 `idioms-swift` and `disallowed-constructs-swift` took are theirs, and some are
 half of a bullet; each rule body names what it took and carries the measurement
 behind each.
@@ -43,8 +42,8 @@ author writes that tool's own inline directive with the reason after it — neve
 a rule here.
 
 `initialization`, `immutability` and `preconditions` are the three newest rules,
-and each was measured before it was written against the five shipped Swift gates
-that read a FILE list — `idioms-swift`, `disallowed-constructs-swift`,
+and each was measured before it was written against the five shipped Swift
+gates — `idioms-swift`, `disallowed-constructs-swift`,
 `function-length-swift`, `magic-numbers-swift` and `missing-docs-swift`: the
 cost of `init`, a stored property a later method fills in, a property observer
 or a callback closure that branches, a `var` accumulator, a stored `static var`,
@@ -55,9 +54,6 @@ of those shapes. Every run stood over a probe repository stating `6.3` in
 `.swift-version`. `swift format` does not read that file: measured with Apple
 Swift 6.4.2, a probe holding three reportable shapes gave the same three
 findings with and without it, so the file only states the project's Swift.
-`dead-code-swift` is the sixth Swift gate and stands outside that measurement —
-it loads a built package rather than a file list, and decides whether a
-declaration is USED, which no rule here asks.
 
 ONE half of one bullet here IS tool-decidable and waits on a roster: swiftlint
 `private_swiftui_state` reports a `@State` property that is not `private`, and

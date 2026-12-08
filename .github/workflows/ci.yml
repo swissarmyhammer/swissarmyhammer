@@ -119,21 +119,13 @@ jobs:
             exit 1
           fi
       - name: Ensure the tools that declare no install command are available
-        # `swiftlint`, `periphery` and `dart` ship only through Homebrew, which
+        # `swiftlint` and `dart` ship only through Homebrew, which
         # installs the current version and therefore cannot pin one, so their
         # rules state a `doctor.fix_hint` instead of an install command. A rule
         # with no install command cannot install itself, so this job does it.
         run: |
           if ! command -v swiftlint &>/dev/null; then
             brew install swiftlint
-          fi
-          # `periphery` comes from homebrew-core, not from the vendor tap. The
-          # tap ships 2.21.2, whose scan output `dead-code-swift` cannot read,
-          # so the rule reports nothing on a fixture that must report. Drop a
-          # tap copy an earlier run left behind before installing the formula.
-          brew uninstall --cask peripheryapp/periphery/periphery &>/dev/null || true
-          if ! command -v periphery &>/dev/null; then
-            brew install periphery
           fi
           # `magic-numbers-dart` builds a probe package that depends on
           # `solid_lints`, which depends on the Flutter SDK, so `dart` alone

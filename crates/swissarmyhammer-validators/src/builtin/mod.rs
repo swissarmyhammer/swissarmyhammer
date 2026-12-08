@@ -271,7 +271,6 @@ mod tests {
         "dead-code-typescript",
         "dead-code-python",
         "dead-code-dart",
-        "dead-code-swift",
     ];
 
     /// The magic-number tool rules `code-hygiene` carries. Each supersedes the

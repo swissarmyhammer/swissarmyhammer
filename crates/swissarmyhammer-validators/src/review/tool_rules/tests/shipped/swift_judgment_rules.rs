@@ -32,11 +32,10 @@ const SWIFT_ACCESS_CONTROL_PROMPT_RULE: &str = "access-control";
 /// The prompt rule that decides which classes are `final`.
 const SWIFT_VALUE_SEMANTICS_PROMPT_RULE: &str = "value-semantics";
 
-/// Every shipped Swift gate that reads a FILE list.
+/// Every shipped Swift gate.
 ///
-/// The five together are the whole deterministic half for Swift, less
-/// `dead-code-swift`, which loads a built package rather than a file and
-/// decides whether a declaration is USED — a question no bullet here asks.
+/// The five together are the whole deterministic half for Swift, and each
+/// reads a FILE list.
 const SWIFT_FILE_GATES: &[&str] = &[
     SWIFT_IDIOMS_RULE,
     SWIFT_DISALLOWED_CONSTRUCTS_RULE,

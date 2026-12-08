@@ -22,7 +22,6 @@
 mod dead_code;
 mod dead_code_python;
 mod dead_code_rust;
-mod dead_code_swift;
 mod dead_code_typescript;
 mod disallowed_constructs_swift;
 mod function_length;
@@ -47,7 +46,6 @@ use super::*;
 
 use std::path::PathBuf;
 
-use swissarmyhammer_common::test_utils::CurrentDirGuard;
 #[cfg(unix)]
 use swissarmyhammer_common::test_utils::PathGuard;
 
@@ -2419,83 +2417,6 @@ const READS_ONLY_ITS_ARGUMENTS: &str =
     "the script judges the files it is given and no other: given none, it reports none \
      and exits 0, and the staged tree stays unread";
 
-/// The name of the SwiftPM manifest, and of the fixture template that
-/// carries one.
-const SWIFT_MANIFEST: &str = "Package.swift";
-
-/// A Swift package root as the process working directory, held until the
-/// returned pair drops.
-///
-/// The guard comes first and the directory second, because a tuple drops
-/// its fields in declaration order. The guard therefore restores the
-/// working directory before [`tempfile::TempDir`] removes the root. The
-/// other order removes the root while the process still stands in it, and
-/// `getcwd` fails for every call until the guard runs.
-///
-/// `dead-code-swift` checks `which periphery swift jq && test -f
-/// Package.swift`, because periphery scans a built SPM package and reports
-/// itself missing outside one. That half of the check is a working-directory
-/// precondition rather than a tool, so no install command can satisfy it and
-/// a roster test that requires every row has to supply it. The manifest is
-/// the shipped fixture template, so the test states no manifest of its own.
-///
-/// The fixture runs are unaffected: doctor materializes each pair into its
-/// own scratch directory, `Package.swift.tmpl` included, and runs the script
-/// there.
-///
-/// The working directory is one value that every thread of the test binary
-/// shares. [`CurrentDirGuard`] holds a global lock, so no two guards stand at
-/// the same time. That lock does not cover what a test does BEFORE it takes
-/// the guard: a test that reads the working directory first reads the value
-/// another test set. Each test that calls this helper therefore stands under
-/// `#[serial_test::serial(cwd)]`. That key holds the whole test body apart
-/// from every other test in the binary that moves the working directory —
-/// the tests of `validators::loader` and of `review::drive` already use it.
-fn swift_package_root(loader: &ValidatorLoader) -> (CurrentDirGuard, tempfile::TempDir) {
-    let manifest = shipped_asset(loader, &FIXTURE_TEMPLATE_ASSET, SWIFT_MANIFEST);
-    let root = tempfile::tempdir().expect("temp dir");
-    std::fs::copy(&manifest, root.path().join(SWIFT_MANIFEST))
-        .expect("copy the shipped Package.swift template");
-    let guard = CurrentDirGuard::new(root.path()).expect("cwd guard");
-    (guard, root)
-}
-
-/// The pair [`swift_package_root`] returns restores the working directory
-/// before it removes that directory.
-///
-/// A tuple drops its fields in declaration order, so the first element runs
-/// first. A `TempDir` in that position removes the package root while the
-/// root is still the process working directory, and `getcwd` then fails for
-/// the whole window until the guard runs. The guard therefore has to be the
-/// first element.
-///
-/// The test reads the working directory before it takes the guard, so it
-/// stands under the `cwd` key [`swift_package_root`] states.
-#[test]
-#[serial_test::serial(cwd)]
-fn the_swift_package_root_restores_the_directory_before_it_removes_it() {
-    let loader = builtin_loader();
-    let outside = std::env::current_dir().expect("a working directory before the guard");
-
-    let (first, second) = swift_package_root(&loader);
-    assert_ne!(
-        std::env::current_dir().expect("the guard entered the package root"),
-        outside,
-        "the guard must enter the package root"
-    );
-
-    drop(first);
-
-    let restored = std::env::current_dir();
-    assert_eq!(
-        restored.as_ref().ok().map(PathBuf::as_path),
-        Some(outside.as_path()),
-        "the first element must restore the working directory; instead the working \
-         directory was removed while the process still stood in it"
-    );
-    drop(second);
-}
-
 /// Drives every rule in `rules` through the real install, doctor and
 /// fixture path, and holds each one to the fixture contract.
 ///
@@ -2525,12 +2446,8 @@ fn the_swift_package_root_restores_the_directory_before_it_removes_it() {
 /// `rule_kind` names the group in the failure messages — the prompt rule the
 /// group is named for, whether the group replaces that rule or runs beside
 /// it — so a failing run says which roster broke.
-///
-/// Each caller stands under `#[serial_test::serial(cwd)]`, because
-/// [`swift_package_root`] moves the process working directory.
 fn verify_shipped_tool_rules_pass_fixtures(rules: &[(&str, &str, &[&str])], rule_kind: &str) {
     let loader = builtin_loader();
-    let _package_root = swift_package_root(&loader);
 
     for (project_type, rule_name, expected_supersedes) in rules {
         let project_types = [*project_type];

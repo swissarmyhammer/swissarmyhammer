@@ -235,12 +235,6 @@ const PYTHON_DEAD_CODE_RULE: &str = "dead-code-python";
 /// two apart.
 const RUST_DEAD_CODE_RULE: &str = "dead-code-rust";
 
-/// The shipped dead-code tool rule for Swift. It builds the package's TEST
-/// targets, so the test targets count as callers, and it keeps them out of the
-/// report with `--report-exclude` over the paths the package manifest names.
-/// One more acceptance test drives that split end to end.
-const SWIFT_DEAD_CODE_RULE: &str = "dead-code-swift";
-
 /// The shipped dead-code tool rule for TypeScript and JavaScript. ts-prune has
 /// no entry-point concept of its own, so the run reads the package manifests
 /// and the tsconfig `paths` table for the modules a package publishes, and
@@ -262,7 +256,6 @@ const SHIPPED_DEAD_CODE_RULES: &[(&str, &str, &[&str])] = &[
     ("nodejs", TYPESCRIPT_DEAD_CODE_RULE, SUPERSEDES_DEAD_CODE),
     ("python", PYTHON_DEAD_CODE_RULE, SUPERSEDES_DEAD_CODE),
     ("flutter", "dead-code-dart", SUPERSEDES_DEAD_CODE),
-    ("swift", SWIFT_DEAD_CODE_RULE, SUPERSEDES_DEAD_CODE),
 ];
 
 /// The prompt rule every shipped magic-numbers tool rule supersedes.

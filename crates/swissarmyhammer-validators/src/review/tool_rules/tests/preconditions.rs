@@ -64,7 +64,7 @@ fn binary_present(binary: &str) -> bool {
 /// command asks for and this machine does not have.
 ///
 /// A check command can also fail on something that is not a binary —
-/// `dead-code-swift` asks `test -f Package.swift` beside its `which` — so a
+/// `idioms-swift` runs `swift format lint` beside its `which` — so a
 /// check whose binaries are all present is named by the command itself.
 fn missing_label(check_command: &str) -> String {
     let absent: Vec<&str> = checked_binaries(check_command)
@@ -81,10 +81,10 @@ fn missing_label(check_command: &str) -> String {
 /// commands could not provide the tool.
 ///
 /// The runnable install commands and the advisory `doctor.fix_hint` are
-/// separate lines. A hint is prose a person reads — `dead-code-swift`
-/// states `brew install periphery, and run the review from the directory
-/// holding Package.swift` — so a reader who pastes what follows `run:`
-/// into a shell must never get a hint.
+/// separate lines. A hint is prose a person reads — `idioms-swift`
+/// states `install the Swift toolchain, Swift 6.2 or newer — Xcode 26 and
+/// above ship it` — so a reader who pastes what follows `run:` into a shell
+/// must never get a hint.
 fn precondition_report(rule_name: &str, spec: &ToolSpec, detail: &str) -> String {
     let check_command = spec
         .doctor

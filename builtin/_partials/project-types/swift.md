@@ -69,9 +69,6 @@ The tool reads `.swift-format`, a JSON file, from the directory of the file or f
 
 To exempt one declaration, write `// swift-format-ignore` on the line above it. A comment on the same line does nothing.
 
-**Review gates need two more tools.** The toolchain has no rule for the disallowed constructs, the function length, the magic numbers or the dead code. Two other tools report them, and Homebrew installs both: `brew install swiftlint periphery`.
-
-- `swiftlint` reports the disallowed constructs, the function length and the magic numbers.
-- `periphery` reports the dead code.
+**Review gates need one more tool.** The toolchain has no rule for the disallowed constructs, the function length or the magic numbers. `swiftlint` reports them, and Homebrew installs it: `brew install swiftlint`.
 
 **File locations:** `Sources/` (source), `Tests/` (tests), `Package.swift` (SwiftPM manifest). Xcode projects use `*.xcodeproj` / `*.xcworkspace`. Git-ignored: `.build/`.

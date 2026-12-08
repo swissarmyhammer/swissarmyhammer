@@ -29,7 +29,6 @@ use super::*;
 /// fail and takes the rule out of the review rather than moving a finding
 /// without a word.
 #[test]
-#[serial_test::serial(cwd)]
 fn every_shipped_idioms_tool_rule_passes_its_fixtures() {
     verify_shipped_tool_rules_pass_fixtures(SHIPPED_IDIOMS_RULES, IDIOMS_RULE_KIND);
 }

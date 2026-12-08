@@ -280,9 +280,8 @@ So the script partitions its own paths, and it reads two facts to do it.
   manifest names `Custom/OddTests`, and the run keeps the force rules off there.
 - **The `Tests/` directory, which is the convention.** A path whose first
   component is `Tests`, or which holds a `Tests` component anywhere, is test
-  code. That is SPM's own default layout — `dead-code-swift` records the same
-  convention over Alamofire, which declares one test target at `Tests`, and
-  swift-nio, which declares fifteen at `Tests/<Name>`.
+  code. That is SPM's own default layout: Alamofire declares one test target at
+  `Tests`, and swift-nio declares fifteen at `Tests/<Name>`.
 
 The two are a UNION rather than a choice, so an Xcode project with no
 `Package.swift` still gets the convention, and a package whose test target
@@ -473,7 +472,6 @@ stage a probe repository of their own for the test-target split.
 
 Homebrew is the supported way to install swiftlint and it installs the current
 version only, so a Homebrew command cannot pin one — the same reason
-`function-length-swift`, `magic-numbers-swift` and
-`dead-code-swift` each state. The `doctor.fix_hint` names the Homebrew command
+`function-length-swift` and `magic-numbers-swift` each state. The `doctor.fix_hint` names the Homebrew command
 instead. `sah doctor` shows that hint as the fix; the install lifecycle never
 runs it.

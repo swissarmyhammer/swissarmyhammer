@@ -498,8 +498,7 @@ A key that names no package of the workspace states nothing. `redux` writes
 `"@internal/*": ["./src/*"]` in the same table, which maps every source file, and
 the run leaves every one of them under the gate.
 
-This is `--retain-public` for TypeScript. `dead-code-swift` passes that flag and
-Alamofire drops from 493 findings to 103; the numbers here are the same shape.
+This is periphery's `--retain-public` for TypeScript.
 
 Measured over the corpus, each repository bare:
 

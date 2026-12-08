@@ -97,7 +97,7 @@ The reason goes in a TOML comment, and a comment on the same line as the array
 works: `ignored = ["serde"] # feature-only dependency` still suppresses.
 Measured, because a suppression that silently stops working when a reason is
 added is a real failure mode — periphery's `// periphery:ignore` behaves that
-way, and `dead-code-swift` had to say so. TOML comments are part of the
+way. TOML comments are part of the
 grammar, so this marker does not.
 
 This is the only exemption. Selection in the pipe is attribution, not

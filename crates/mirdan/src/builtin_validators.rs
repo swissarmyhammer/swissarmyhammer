@@ -355,8 +355,6 @@ mod tests {
         "dead-code-python.pass.py.tmpl",
         "dead-code-dart.fail.dart.tmpl",
         "dead-code-dart.pass.dart.tmpl",
-        "dead-code-swift.fail.swift.tmpl",
-        "dead-code-swift.pass.swift.tmpl",
         "magic-numbers-python.fail.py.tmpl",
         "magic-numbers-python.pass.py.tmpl",
         "magic-numbers-typescript.fail.ts.tmpl",
@@ -391,7 +389,6 @@ mod tests {
         "pyproject.toml.tmpl",
         "tsconfig.json.tmpl",
         "go.mod.tmpl",
-        "Package.swift.tmpl",
     ];
 
     /// Each set that ships tool-rule fixtures, paired with the roster naming

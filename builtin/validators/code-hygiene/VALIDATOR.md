@@ -302,9 +302,9 @@ its own and it states no block-length option, so it cannot express the prompt
 rule's "more than 5 lines" gate — a two-line commented-out snippet reports two
 findings where the prompt rule stays silent. It also answers for Python alone.
 
-## Dead code: six tool rules, and the prompt rule as the fallback
+## Dead code: five tool rules, and the prompt rule as the fallback
 
-Dead code is objective. Six tool rules supersede the `dead-code` prompt rule,
+Dead code is objective. Five tool rules supersede the `dead-code` prompt rule,
 one for each language a tool covers:
 
 | Rule | Tool | Staging marker |
@@ -314,10 +314,10 @@ one for each language a tool covers:
 | `dead-code-typescript` | `ts-prune` | `// ts-prune-ignore-next` |
 | `dead-code-python` | `vulture` at its default confidence | `# noqa: V103` and its sibling codes |
 | `dead-code-dart` | `dart analyze`, four unused diagnostics | `// ignore: unused_element` and its siblings |
-| `dead-code-swift` | `periphery scan --retain-public` | `// periphery:ignore` |
 
 The prompt rule stays as the fallback. It reads a language no tool rule covers,
-and it reads any language whose tool `sah doctor` could not find. Its file now
+and it reads any language whose tool `sah doctor` could not find. Swift has no
+dead-code tool rule, so the prompt rule reads Swift. Its file now
 says so, and it carries the same standard the tools carry.
 
 ### What made the question objective
@@ -325,16 +325,15 @@ says so, and it carries the same standard the tools carry.
 Three of the prompt rule's four carve-outs were never judgments. A compiler
 exempts an exported item, a test, and an entry point on its own, because it can
 see which callers exist and which cannot: rustc never reports a reachable `pub`
-item, `U1000` never reports an exported Go identifier, `dart analyze`'s
-`unused_element` fires only on `_`-prefixed names, and `--retain-public` is the
-same exemption for Swift. Python has no compiler, so `__all__` is the marker
-vulture reads.
+item, `U1000` never reports an exported Go identifier, and `dart analyze`'s
+`unused_element` fires only on `_`-prefixed names. Python has no compiler, so
+`__all__` is the marker vulture reads.
 
 TypeScript names its surface one level up, in the PACKAGE rather than in the
 module: `package.json` `main`, `exports`, `bin` and their siblings, and the
 `tsconfig.json` `paths` mapping a repository writes under its own package name.
 `dead-code-typescript` reads both and hands the modules they name to ts-prune's
-own `--ignore`, which is `--retain-public` for TypeScript. Measured over three
+own `--ignore`, which is the same exemption for TypeScript. Measured over three
 published libraries, that carve-out takes `zod` from 1946 findings to 78,
 `zustand` from 9 to 1 and `redux` from 14 to 6, and it moves this workspace's 58
 by zero, because both of its TypeScript projects are private applications that
@@ -366,11 +365,6 @@ suppression the tool reads.
   written, and both reasons the swap was proposed on are wrong as measured. The
   section below carries the whole record, and `dead-code-typescript` carries the
   tables.
-- The **`periphery`** rejection is superseded by `dead-code-swift`. The earlier
-  verdict was made against a directory holding a loose `.swift` file, which
-  periphery refused. The fixtures now carry a `Package.swift`, which is what the
-  tool asks for, and `doctor.check_command` tests for one in the project so a
-  workspace without an SPM package falls back to the prompt rule.
 - The **`vulture` at default confidence** rejection is superseded by
   `dead-code-python`, and `unreachable-code-python` is folded into it so that
   one finding has one owner. The high false-positive rate the earlier verdict
@@ -556,8 +550,8 @@ paths, from the `Tests/` convention and from the test targets
 Five candidates were rejected. Four were installed and run before the verdict;
 the fifth cannot be installed on the terms this set needs.
 
-Three of the five verdicts no longer hold. `cargo machete`, `knip` and
-`periphery` are marked superseded below, and the dead-code section above records
+Two of the five verdicts no longer hold. `cargo machete` and `knip` are
+marked superseded below, and the dead-code section above records
 what replaced each one. A superseded verdict is kept rather than deleted, so a
 reader can see what was measured, and when it stopped being the answer.
 
@@ -678,7 +672,7 @@ which `// ts-prune-ignore-next` never does: a custom JSDoc tag under
 not have answered the open card about a broken tool reading as a clean tree.
 `dead-code-typescript` carries every measurement.
 
-### `periphery` — rejected, and the rejection is superseded by `dead-code-swift`
+### `periphery` — rejected
 
 Unused Swift declarations. Installed at 3.8.0 and run against a directory
 holding a loose `.swift` file. It refused: "Failed to identify project in the
@@ -689,12 +683,8 @@ Periphery needs an Xcode project or an SPM package, and it builds that project
 to index it. A review pass cannot pay a full build, and the fixture contract
 gives a tool one loose file.
 
-Both halves of that verdict were answered rather than argued away. The fixture
-directory now carries a `Package.swift.tmpl` whose one target names `path: "."`
-and lists the two Swift dead-code fixtures, so the tool gets the package it
-asks for. And the build is not a full one: measured on `Alamofire` at HEAD,
-`swift build --build-tests` takes 5 s warm and the scan itself 1 s, and the
-build is the project's own incremental cargo-equivalent, not a clean rebuild.
+Swift therefore has no dead-code tool rule, and the `dead-code` prompt rule
+reads Swift.
 
 ### DCM — rejected, and this is why Dart runs a fork rather than the product
 

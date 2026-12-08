@@ -20,7 +20,6 @@ use super::*;
 /// the trailing comment the entry carries — makes the pair fail and takes
 /// the rule out of the review.
 #[test]
-#[serial_test::serial(cwd)]
 fn every_shipped_unused_dependency_tool_rule_passes_its_fixtures() {
     verify_shipped_tool_rules_pass_fixtures(
         SHIPPED_UNUSED_DEPENDENCY_RULES,

@@ -19,7 +19,6 @@ use super::*;
 /// set states; a row that named a second rule would silence a gate no tool
 /// measures.
 #[test]
-#[serial_test::serial(cwd)]
 fn every_shipped_function_length_tool_rule_passes_its_fixtures() {
     verify_shipped_tool_rules_pass_fixtures(
         SHIPPED_FUNCTION_LENGTH_RULES,

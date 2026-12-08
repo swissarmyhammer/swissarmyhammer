@@ -83,7 +83,6 @@ fn the_shipped_go_stuttering_name_tool_rule_reports_every_fail_fixture_name() {
 /// a Go NAME, so a rule that named one here would silence a rule that answers
 /// another question, and a machine without revive would lose that answer too.
 #[test]
-#[serial_test::serial(cwd)]
 fn every_shipped_stuttering_name_tool_rule_passes_its_fixtures() {
     verify_shipped_tool_rules_pass_fixtures(
         SHIPPED_STUTTERING_NAME_RULES,
