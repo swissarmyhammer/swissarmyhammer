@@ -14,7 +14,6 @@ tool:
       echo "no Package.swift at the workspace root: periphery scans a built SPM package" >&2
       exit 1
     fi
-    swift build --build-tests >&2 || exit 1
     store=""
     for candidate in .build/debug/index/store .build/out; do
       if [ -d "$candidate/v5" ]; then
@@ -23,7 +22,7 @@ tool:
       fi
     done
     if [ -z "$store" ]; then
-      echo "swift build wrote no index store under .build: periphery has nothing to read" >&2
+      echo "no index store under .build: build the package first (swift build --build-tests); this rule does not build it" >&2
       exit 1
     fi
     manifest=$(swift package describe --type json)
@@ -115,6 +114,11 @@ property an encoder reads by reflection all have callers no index can see.
 
 ## `--build-tests`, and why it changes the answer
 
+This rule does not build the package. It reads the index store that is already
+under `.build`, so build with `swift build --build-tests` before the review; a
+build inside the rule ran outside the caller's build queue. With no build the
+rule stops and says so; with an old build it reads old facts.
+
 `swift build` alone does not compile the test targets, so every internal helper
 that only a test uses looks dead. Measured on Alamofire: `RequestTaskMap.isEmpty`
 is reported without `--build-tests` and not reported with it, because a test is
@@ -155,8 +159,8 @@ declaration, so the filter drops findings and changes no analysis.
 INDEX, so the tests stop being callers, and the run then reports three
 declarations a test does call: `RequestTaskMap.isEmpty`,
 `OfflineRetrier.init(monitor:maximumWait:isOfflineError:)` and
-`RequestInterceptor.retryRequired`. Those three are the whole reason the run
-builds the tests, so the flag that reads like the shorter spelling of this
+`RequestInterceptor.retryRequired`. Those three are the whole reason the build
+includes the tests, so the flag that reads like the shorter spelling of this
 carve-out is the one flag that breaks it.
 
 Of the 22 findings in `Source/`, the ones hand-checked are real:
