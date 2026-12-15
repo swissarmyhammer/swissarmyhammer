@@ -19,3 +19,6 @@ thiserror = { workspace = true }
 [dev-dependencies]
 model-embedding = { workspace = true, features = ["test-support"] }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

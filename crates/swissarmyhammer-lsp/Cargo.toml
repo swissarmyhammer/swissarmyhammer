@@ -34,3 +34,6 @@ swissarmyhammer-leader-election = { workspace = true }
 tokio = { workspace = true, features = ["full", "test-util"] }
 tempfile = { workspace = true }
 tracing-test = { workspace = true }
+
+[lints]
+workspace = true

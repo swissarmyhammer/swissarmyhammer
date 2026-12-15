@@ -18,7 +18,6 @@ tracing = { workspace = true }
 serde = { workspace = true }
 regex = { workspace = true }
 dirs = { workspace = true }
-sha2 = { workspace = true }
 serde_json = { workspace = true }
 
 # `libc::kill(pid, 0)` for cross-platform liveness detection of a download
@@ -30,3 +29,6 @@ libc = { workspace = true }
 tempfile = { workspace = true }
 tracing-test = { workspace = true }
 serial_test = { workspace = true }
+
+[lints]
+workspace = true

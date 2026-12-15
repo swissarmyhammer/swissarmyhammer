@@ -66,3 +66,6 @@ clap_complete = { workspace = true }
 # `src/cli.rs` (compiled standalone here via `#[path]`) uses the canonical
 # `lifecycle::InstallTarget`, so the completions crate is a build-dep too.
 swissarmyhammer-cli-completions = { workspace = true }
+
+[lints]
+workspace = true

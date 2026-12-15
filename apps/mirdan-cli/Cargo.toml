@@ -34,3 +34,6 @@ clap_complete = { workspace = true }
 [dev-dependencies]
 clap = { workspace = true }
 swissarmyhammer-cli-completions = { workspace = true, features = ["test-helpers"] }
+
+[lints]
+workspace = true

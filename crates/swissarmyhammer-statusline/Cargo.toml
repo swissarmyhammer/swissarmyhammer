@@ -23,8 +23,10 @@ swissarmyhammer-directory = { workspace = true }
 swissarmyhammer-kanban = { workspace = true }
 swissarmyhammer-code-context = { workspace = true }
 swissarmyhammer-lsp = { workspace = true }
-swissarmyhammer-treesitter = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
 swissarmyhammer-common = { workspace = true }
+
+[lints]
+workspace = true

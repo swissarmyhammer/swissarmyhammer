@@ -37,3 +37,6 @@ tokio = { workspace = true }
 swissarmyhammer-lsp = { workspace = true, features = ["test-support"] }
 tempfile = { workspace = true }
 tree-sitter-rust = { workspace = true }
+
+[lints]
+workspace = true

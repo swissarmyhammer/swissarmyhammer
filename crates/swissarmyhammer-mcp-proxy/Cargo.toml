@@ -26,7 +26,6 @@ rmcp = { workspace = true }
 # HTTP server
 axum = { workspace = true }
 tower = { workspace = true }
-tower-http = { workspace = true }
 
 # HTTP client for calling upstream
 reqwest = { workspace = true }
@@ -44,3 +43,6 @@ rmcp = { workspace = true }
 regex = { workspace = true }
 swissarmyhammer-tools = { workspace = true }
 swissarmyhammer-templating = { workspace = true }
+
+[lints]
+workspace = true

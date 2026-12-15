@@ -100,3 +100,6 @@ serial_test = { workspace = true }
 # installer test modules reuse the single public scaffolding (config writer,
 # error/deploy asserters) instead of maintaining drifting private copies.
 mirdan = { path = ".", features = ["test-support"] }
+
+[lints]
+workspace = true

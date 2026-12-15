@@ -1203,37 +1203,27 @@ impl TemplateLoader {
         }
 
         // Check if it has no YAML front matter (partials often don't)
-        let has_front_matter = content.starts_with("---\n");
-        if !has_front_matter {
+        if !content.starts_with("---\n") {
             return true;
         }
 
-        // Check for typical partial characteristics:
-        // - Short content that looks like a fragment
-        // - Contains mostly template variables
-        // - Doesn't have typical prompt structure
-        let lines: Vec<&str> = content.lines().collect();
-        let content_lines: Vec<&str> = if has_front_matter {
-            // Skip YAML front matter
-            lines
-                .iter()
-                .skip_while(|line| **line != "---")
-                .skip(1)
-                .skip_while(|line| **line != "---")
-                .skip(1)
-                .copied()
-                .collect()
-        } else {
-            lines
-        };
+        // The body is what follows the front matter: skip its opening `---`,
+        // its fields, and its closing `---`.
+        let body: Vec<&str> = content
+            .lines()
+            .skip(1)
+            .skip_while(|line| *line != "---")
+            .skip(1)
+            .collect();
 
-        // If it's very short and has no headers, it might be a partial
-        if content_lines.len() <= 5 && !content_lines.iter().any(|line| line.starts_with('#')) {
-            return true;
-        }
-
-        false
+        // A very short body with no headers looks like a fragment, not a
+        // prompt with the typical structure.
+        body.len() <= Self::PARTIAL_MAX_BODY_LINES && !body.iter().any(|line| line.starts_with('#'))
     }
+
+    /// The longest body, in lines, that [`Self::is_likely_partial`] still
+    /// reads as a fragment when it carries no header.
+    const PARTIAL_MAX_BODY_LINES: usize = 5;
 
     /// Load a prompt from a string
     pub fn load_from_string(&self, name: &str, content: &str) -> Result<Prompt> {

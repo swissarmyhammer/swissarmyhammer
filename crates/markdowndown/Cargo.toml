@@ -17,7 +17,6 @@ serde.workspace = true
 serde_json.workspace = true
 serde_yaml_ng.workspace = true
 thiserror.workspace = true
-anyhow.workspace = true
 chrono.workspace = true
 
 # HTTP and web
@@ -46,3 +45,6 @@ mockito = { workspace = true }
 proptest = { workspace = true }
 futures = { workspace = true }
 serial_test = { workspace = true }
+
+[lints]
+workspace = true

@@ -31,7 +31,6 @@ swissarmyhammer-code-context = { workspace = true }
 swissarmyhammer-treesitter = { workspace = true }
 swissarmyhammer-project-detection = { workspace = true }
 
-swissarmyhammer-mcp-proxy = { workspace = true }
 
 
 # Async and JSON processing
@@ -123,9 +122,7 @@ swissarmyhammer-sem = { workspace = true }
 axum = { workspace = true }
 http = { workspace = true }
 tower = { workspace = true }
-tower-http = { workspace = true, features = ["trace"] }
 hyper = { workspace = true }
-byte-unit = { workspace = true }
 owo-colors = { workspace = true }
 
 [dev-dependencies]
@@ -159,3 +156,6 @@ mirdan = { workspace = true, features = ["test-support"] }
 # `test-helpers` exposes `cli_gen::test_support` (build_commands_from_schema /
 # collect_verb_noun_pairs) used by the review tool's CLI command-tree coverage test.
 swissarmyhammer-operations = { workspace = true, features = ["test-helpers"] }
+
+[lints]
+workspace = true

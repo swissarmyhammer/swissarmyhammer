@@ -42,3 +42,6 @@ tracing-test = { workspace = true }
 [[bench]]
 name = "list_entities"
 harness = false
+
+[lints]
+workspace = true

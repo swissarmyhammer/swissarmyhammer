@@ -31,7 +31,6 @@ ulid = { workspace = true }
 async-trait = { workspace = true }
 chrono = { workspace = true }
 reqwest = { workspace = true }
-tokio-tungstenite = { workspace = true }
 base64 = { workspace = true }
 uuid = { workspace = true }
 regex = { workspace = true }
@@ -40,7 +39,6 @@ infer = { workspace = true }
 once_cell = { workspace = true }
 typed-builder = { workspace = true }
 swissarmyhammer-common = { workspace = true }
-swissarmyhammer-kanban = { workspace = true }
 swissarmyhammer-agents = { workspace = true }
 swissarmyhammer-templating = { workspace = true }
 swissarmyhammer-config = { workspace = true }
@@ -60,3 +58,6 @@ uuid = { workspace = true }
 serial_test = { workspace = true }
 piper = { workspace = true }
 tracing-test = { workspace = true }
+
+[lints]
+workspace = true

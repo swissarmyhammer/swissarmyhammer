@@ -70,9 +70,6 @@ tree-sitter-dart = { workspace = true }
 
 
 # Performance optimizations
-lru = { workspace = true }
-zstd = { workspace = true }
-memmap2 = { workspace = true }
 rayon = { workspace = true }
 base64 = { workspace = true }
 which = { workspace = true }
@@ -91,16 +88,12 @@ swissarmyhammer-config = { workspace = true }
 
 
 
-# Syntax highlighting
-syntect = { workspace = true }
-
 # HTTP client for API calls
 reqwest = { workspace = true }
 
 # HTTP server dependencies for MCP server
 axum = { workspace = true }
 tower = { workspace = true }
-tower-http = { workspace = true, features = ["trace"] }
 hyper = { workspace = true }
 
 # Progress bars and user interface
@@ -109,7 +102,6 @@ indicatif = { workspace = true }
 # CLI argument parsing
 clap = { workspace = true }
 dialoguer = { workspace = true }
-is-terminal = { workspace = true }
 
 
 # NEVER add features or feature flags to this Cargo.toml!

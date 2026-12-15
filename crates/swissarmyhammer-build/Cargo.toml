@@ -10,3 +10,6 @@ description = "Shared build utilities for SwissArmyHammer crates"
 # This is a build-time only crate
 [lib]
 path = "src/lib.rs"
+
+[lints]
+workspace = true

@@ -11,7 +11,6 @@ repository.workspace = true
 tokio = { workspace = true, features = ["full"] }
 anyhow.workspace = true
 thiserror.workspace = true
-async-trait.workspace = true
 
 # Git operations
 git2.workspace = true
@@ -27,3 +26,6 @@ swissarmyhammer-common = { workspace = true }
 [dev-dependencies]
 tempfile.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

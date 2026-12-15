@@ -22,3 +22,6 @@ swissarmyhammer-commands = { path = "../swissarmyhammer-commands" }
 [dev-dependencies]
 tempfile = { workspace = true }
 tokio-test = { workspace = true }
+
+[lints]
+workspace = true

@@ -118,3 +118,6 @@ swissarmyhammer-validators = { workspace = true, features = ["test-support"] }
 tracing-test = { workspace = true }
 
 nix = { workspace = true }
+
+[lints]
+workspace = true

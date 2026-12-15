@@ -11,6 +11,8 @@ description = "Filter expression DSL parser and evaluator for SwissArmyHammer ka
 
 [dependencies]
 chumsky = "0.13"
-thiserror = { workspace = true }
 
 [dev-dependencies]
+
+[lints]
+workspace = true

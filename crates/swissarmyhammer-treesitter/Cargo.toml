@@ -95,3 +95,6 @@ serial_test = { workspace = true }
 [[example]]
 name = "index_bench"
 path = "examples/index_bench.rs"
+
+[lints]
+workspace = true

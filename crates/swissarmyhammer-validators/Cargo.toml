@@ -132,3 +132,6 @@ acp-conformance = { workspace = true, features = ["test-support"] }
 model-embedding = { workspace = true, features = ["test-support"] }
 # Real temp git repos for the scope-stage tests (init/commit/working-tree).
 git2 = { workspace = true }
+
+[lints]
+workspace = true

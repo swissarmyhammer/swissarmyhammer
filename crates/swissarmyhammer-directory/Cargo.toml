@@ -20,3 +20,6 @@ serde_yaml_ng = { workspace = true }
 tempfile = { workspace = true }
 serial_test = { workspace = true }
 swissarmyhammer-common = { workspace = true }
+
+[lints]
+workspace = true

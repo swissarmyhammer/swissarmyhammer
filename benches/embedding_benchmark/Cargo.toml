@@ -26,3 +26,6 @@ tokio = { workspace = true, features = ["full"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 ane-embedding = { workspace = true }
+
+[lints]
+workspace = true
