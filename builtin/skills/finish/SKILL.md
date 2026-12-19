@@ -30,10 +30,10 @@ The only valid ends of `/finish`:
 Any other stop is a failure. Do not stop to ask the user whether to continue. Do
 not stop to summarize the progress. Do not stop because the batch is long.
 
-Run each step (`/implement`, `/test`, `/commit`, `/review`) in its own sub agent,
-one at a time, to keep this session small. Each sub agent returns the step record
-block. When a task is `done` or `stuck`, go directly to the next task in scope. If
-a sub agent fails, the task is `stuck`: record it and go to the next task.
+Run each task in its own sub agent.
+Run each step (`/implement`, `/test`, `/commit`, `/review`) in its own sub-sub agent.
+When a task is `done` or `stuck`, go directly to the next task in scope. 
+If a sub agent fails, the task is `stuck`: record it and go to the next task.
 
 
 ## Invocation
@@ -116,7 +116,7 @@ In scoped-batch mode, show one block for each task as it leaves the loop. When t
 
 ### Scoped-batch mode
 
-**Strictly sequential — one task at a time.** Never use worktrees, never run concurrent `/implement` or `/review`. Pick one task, drive it fully to `done` using the exact single-task loop, then pick the next. (Parallel work on the shared working tree have repeatedly clobbered changes via stash/revert races — the slowness of sequential runs is far cheaper than lost work.)
+You should work tasks in parallel in sub agents with their own worktrees whenever possible.
 
 1. **Pick one task in scope.** First check the `review` column, then the ready `todo` column — a task already in `review` is closer to done, so finish it first:
    - `op: "list tasks", column: "review"`, `filter`:
