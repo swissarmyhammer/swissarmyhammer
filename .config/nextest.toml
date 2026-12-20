@@ -141,6 +141,13 @@ retries = 2
 [[profile.default.overrides]]
 filter = "package(swissarmyhammer-entity) and (test(test_attachment_create_emits_event) or test(test_attachment_remove_emits_event) or test(entity_watcher_drop_returns_promptly) or test(entity_watcher_drop_sends_shutdown))"
 test-group = "fsevents-watcher"
+# The group stops these four tests from contending with each other, but not
+# with every other FSEvents user: other test binaries in the run, and other CI
+# jobs on the same Mac (one Mac hosts three runners). On 2026-12-20
+# `test_attachment_create_emits_event` missed its 10s deadline on m3u1-3 in a
+# full run, and passed on 5 full runs of the crate. A retry runs the same
+# assertion again. A real regression fails all three attempts.
+retries = 2
 
 # Profile for running embedding integration tests (requires HF models on disk).
 # Usage: cargo nextest run --profile embedding-models
