@@ -392,7 +392,8 @@ jobs:
             version=$(echo "$release" | jq .app_version --raw-output)
 
             export PATH="/opt/homebrew/bin:$PATH"
-            brew update
+            # No `brew update`: the runner user cannot write to /opt/homebrew on
+            # every runner, and `brew style` does not need it.
             # We avoid reformatting user-provided data such as the app description and homepage.
             brew style --except-cops FormulaAudit/Homepage,FormulaAudit/Desc,FormulaAuditStrict --fix "Formula/${filename}" || true
 
