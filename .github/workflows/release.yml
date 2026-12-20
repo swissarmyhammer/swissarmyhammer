@@ -265,6 +265,17 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+      - name: Put Homebrew and gh on PATH
+        # One self-hosted runner starts without /opt/homebrew/bin on PATH,
+        # so gh and brew are not found there.
+        run: |
+          if [ -x /opt/homebrew/bin/brew ]; then
+            echo /opt/homebrew/bin >> "$GITHUB_PATH"
+            export PATH="/opt/homebrew/bin:$PATH"
+          fi
+          if ! command -v gh >/dev/null 2>&1; then
+            brew install gh
+          fi
       - name: Install the Rust toolchain
         # dist calls cargo. The self-hosted Mac runner does not keep a
         # toolchain on PATH, so install it here, as ci.yml does.
@@ -344,6 +355,17 @@ jobs:
           persist-credentials: true
           repository: "swissarmyhammer/homebrew-tap"
           token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+      - name: Put Homebrew and gh on PATH
+        # One self-hosted runner starts without /opt/homebrew/bin on PATH,
+        # so gh and brew are not found there.
+        run: |
+          if [ -x /opt/homebrew/bin/brew ]; then
+            echo /opt/homebrew/bin >> "$GITHUB_PATH"
+            export PATH="/opt/homebrew/bin:$PATH"
+          fi
+          if ! command -v gh >/dev/null 2>&1; then
+            brew install gh
+          fi
       # So we have access to the formula
       - name: Fetch homebrew formulae
         uses: actions/download-artifact@v7
