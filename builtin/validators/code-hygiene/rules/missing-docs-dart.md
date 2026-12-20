@@ -110,7 +110,7 @@ tool:
         exit 1
       fi
       awk -F'|' -v prefix="$package/lib/" '
-        $3 == "PUBLIC_MEMBER_API_DOCS" && index($4, prefix) == 1 {
+        $3 == "PUBLIC_MEMBER_API_DOCS" && index($4, prefix) == 1 && !seen[$4 FS $5 FS $6]++ {
           printf "%s:%s: %s\n", substr($4, length(prefix) + 1), $5, $8
         }' "$work/analysis"
     done < "$work/configs"
@@ -531,6 +531,12 @@ The report is read with `awk` rather than `grep` because `grep` exits nonzero
 when it matches nothing, which the engine reads as a broken tool on every clean
 run. `awk` reads the analysis file the run wrote, rather than a pipe, so the
 status of `dart analyze` reaches the test above instead of being dropped.
+
+The `awk` prints each diagnostic one time, keyed by its path, line and column.
+`dart analyze` sometimes writes every row two times when other analyzer runs
+are active on the same machine. Measured on Dart SDK 3.11.4 with 16 parallel
+runs over the probe package: 15 runs wrote 2 rows and 1 run wrote 4. The key
+holds the column, so two members on one line stay two findings.
 
 The scope is `files` because the probe package holds the files the script is
 given.

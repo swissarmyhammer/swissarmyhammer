@@ -568,6 +568,40 @@ fn the_shipped_dart_missing_docs_tool_rule_reports_both_members_when_dart_runs()
     verify_shipped_tree_reports(&DART_WHOLE_RUN_PROBE);
 }
 
+/// Acceptance: the shipped Dart missing-docs tool rule reports each member one
+/// time when `dart analyze` writes every row two times.
+///
+/// Measured on Dart SDK 3.11.4 with 16 parallel `dart analyze` runs over the
+/// probe package: 15 runs wrote 2 rows and 1 run wrote 4, each row two times.
+/// CI runs the tool-rule tests in parallel, so a rule that printed every row it
+/// read reported each member two times there, and failed
+/// [`the_shipped_dart_missing_docs_tool_rule_reports_both_members_when_dart_runs`]
+/// on some runs and not on others.
+///
+/// The stub hands the `analyze` run to the real `dart` and writes its whole
+/// report two times, so this probe states the doubled report on every run.
+#[cfg(unix)]
+#[test]
+#[serial_test::serial(env)]
+fn the_shipped_dart_missing_docs_tool_rule_reports_each_member_once_when_the_analyzer_repeats_rows()
+{
+    let real = resolved_binary(DART_BINARY_NAME);
+    let _path = lead_path_with_stub(
+        DART_BINARY_NAME,
+        &stubbed_run_condition(&format!(" && [ \"$1\" = \"{DART_ANALYZE_SUBCOMMAND}\" ]")),
+        &format!(
+            "  status=0\n  report=\"$(\"{real}\" \"$@\")\" || status=$?\n  \
+             printf '%s\\n%s\\n' \"$report\" \"$report\"\n  exit \"$status\""
+        ),
+    );
+
+    let reported =
+        drive_shipped_staged_tree_with(&DART_WHOLE_RUN_PROBE, &[(STUBBED_RUN_MARKER, "")])
+            .expect("the shipped script must judge the probe package and exit 0");
+
+    assert_shipped_tree_rows(&DART_WHOLE_RUN_PROBE, &reported);
+}
+
 /// Where the path the Dart missing-docs run cannot judge stands inside the
 /// probe repository.
 ///
