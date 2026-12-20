@@ -19,13 +19,11 @@ use-default-preprocessors = true
 additional-css = ["theme.css"]
 smart-punctuation = true
 mathjax-support = false
-copy-fonts = true
 no-section-label = false
 git-repository-url = "https://github.com/swissarmyhammer/swissarmyhammer"
-git-repository-icon = "fa-github"
+git-repository-icon = "fab-github"
 edit-url-template = "https://github.com/swissarmyhammer/swissarmyhammer/edit/main/doc/src/{path}"
 site-url = "/swissarmyhammer/"
-cname = ""
 
 [output.html.print]
 enable = true
