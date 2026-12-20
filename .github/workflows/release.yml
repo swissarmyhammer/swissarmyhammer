@@ -72,6 +72,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+      - name: Install the Rust toolchain
+        # dist calls cargo. The self-hosted Mac runner does not keep a
+        # toolchain on PATH, so install it here, as ci.yml does.
+        uses: dtolnay/rust-toolchain@stable
       - name: Ensure jq is available
         # The runner is a Mac. Same check as ci.yml.
         run: |
@@ -135,6 +139,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+      - name: Install the Rust toolchain
+        # dist calls cargo. The self-hosted Mac runner does not keep a
+        # toolchain on PATH, so install it here, as ci.yml does.
+        uses: dtolnay/rust-toolchain@stable
       - name: Install Rust non-interactively if not already installed
         if: ${{ matrix.container }}
         run: |
@@ -194,6 +202,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+      - name: Install the Rust toolchain
+        # dist calls cargo. The self-hosted Mac runner does not keep a
+        # toolchain on PATH, so install it here, as ci.yml does.
+        uses: dtolnay/rust-toolchain@stable
       - name: Install cached dist
         uses: actions/download-artifact@v7
         with:
@@ -253,6 +265,10 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+      - name: Install the Rust toolchain
+        # dist calls cargo. The self-hosted Mac runner does not keep a
+        # toolchain on PATH, so install it here, as ci.yml does.
+        uses: dtolnay/rust-toolchain@stable
       - name: Install cached dist
         uses: actions/download-artifact@v7
         with:
