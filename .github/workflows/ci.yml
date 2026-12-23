@@ -2,11 +2,14 @@ name: CI
 
 on:
   push:
-    branches:
-      - "*"
-    tags-ignore:
-      - "**[0-9]+.[0-9]+.[0-9]+*"
+    branches: [main]
   workflow_dispatch:
+
+# A push starts CI only on main. A new run replaces the older run of the same
+# ref, so a run by hand on a different branch does not cancel the run of main.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
