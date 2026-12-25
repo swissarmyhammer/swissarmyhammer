@@ -78,11 +78,8 @@ async fn main() {
     let exit_code = match mirdan::dispatch(&cli).await {
         Some(code) => code,
         None => {
-            // Commands::Start — tray app not available in CLI-only build.
-            eprintln!("The tray app is not available in the CLI-only build.");
-            eprintln!("Install Mirdan.app:");
-            eprintln!("  brew tap swissarmyhammer/tap");
-            eprintln!("  brew install --cask mirdan");
+            // Commands::Start — the tray app is no longer distributed.
+            eprintln!("The Mirdan tray app is no longer available.");
             1
         }
     };

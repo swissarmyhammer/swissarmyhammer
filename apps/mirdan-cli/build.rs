@@ -25,7 +25,7 @@ fn main() -> std::io::Result<()> {
         &cmd,
         &repo_root.join("doc/src/reference"),
         "mirdan",
-        Some("swissarmyhammer/tap/mirdan-cli"),
+        None,
     )?;
     doc_gen::generate_manpage(&cmd, &repo_root.join("docs"), "mirdan")?;
     doc_gen::generate_completions(cmd, &repo_root.join("completions"), "mirdan")?;

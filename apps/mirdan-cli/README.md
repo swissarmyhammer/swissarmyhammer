@@ -12,23 +12,6 @@ Mirdan manages skills and validators for AI coding agents. Install community pac
 
 ## Install
 
-### macOS (Homebrew)
-
-The CLI (this package manager):
-
-```bash
-brew install swissarmyhammer/tap/mirdan-cli
-```
-
-Prefer the menu-bar tray app? That's a separate cask (GUI only — it does **not**
-put the `mirdan` CLI on your `PATH`):
-
-```bash
-brew install --cask swissarmyhammer/tap/mirdan
-```
-
-### From source
-
 ```bash
 cargo install --git https://github.com/swissarmyhammer/swissarmyhammer mirdan-cli
 ```

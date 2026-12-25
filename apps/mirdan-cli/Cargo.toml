@@ -11,11 +11,10 @@ description = "Mirdan CLI - Command-line interface for the Mirdan package manage
 name = "mirdan"
 path = "src/main.rs"
 
-# The Homebrew formula is named `mirdan`, not after the crate (`mirdan-cli`).
-# The short token is free: the desktop app that held it as a cask is gone, so
-# `brew install mirdan` now installs this command line interface.
+# Releases do not ship this command line interface: no archive, no shell
+# installer and no Homebrew formula. Install it from source.
 [package.metadata.dist]
-formula = "mirdan"
+dist = false
 
 [dependencies]
 mirdan = { workspace = true }

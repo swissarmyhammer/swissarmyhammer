@@ -69,7 +69,7 @@ pub fn format_deploy_results(results: &[DeployResult]) {
 /// Dispatch a parsed CLI command and return an exit code.
 ///
 /// Returns `None` for `Commands::Start` — callers handle that variant
-/// themselves (the CLI prints brew instructions, the app enters tray mode).
+/// themselves (the CLI reports that the tray app is unavailable).
 pub async fn dispatch(cli: &Cli) -> Option<i32> {
     let agent_filter = cli.agent.as_deref();
 
